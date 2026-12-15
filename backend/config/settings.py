@@ -134,8 +134,8 @@ SECURE_SSL_REDIRECT = not DEBUG
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 SECURE_HSTS_SECONDS = 0 if DEBUG else 31536000
-# The container healthcheck calls /healthz over plain HTTP from inside the private network.
-SECURE_REDIRECT_EXEMPT = [r"^healthz$"]
+# The container healthcheck calls /healthz, and the uptime monitor /readyz, over plain HTTP from inside the private network.
+SECURE_REDIRECT_EXEMPT = [r"^healthz$", r"^readyz$"]
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")

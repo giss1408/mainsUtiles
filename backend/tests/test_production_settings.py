@@ -49,6 +49,7 @@ def test_production_flags_are_on_when_debug_is_false(prod_settings):
 def test_healthz_is_not_redirected_to_https(prod_settings):
     # The container healthcheck calls it over plain HTTP from inside the network.
     assert any("healthz" in pattern for pattern in prod_settings.SECURE_REDIRECT_EXEMPT)
+    assert any("readyz" in pattern for pattern in prod_settings.SECURE_REDIRECT_EXEMPT)
 
 
 def test_static_files_are_served_by_whitenoise_in_production(prod_settings):
