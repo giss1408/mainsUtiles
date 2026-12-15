@@ -16,8 +16,9 @@ def test_readyz_is_503_when_the_database_is_down_and_leaks_nothing(client, db, m
     def broken(self, *args, **kwargs):
         raise RuntimeError("password=hunter2 host=10.0.0.5")
 
-    monkeypatch.setattr(CursorWrapper, "execute", broken)
-    r = client.get("/readyz")
+    with monkeypatch.context() as broken_db:
+        broken_db.setattr(CursorWrapper, "execute", broken)
+        r = client.get("/readyz")
     assert r.status_code == 503
     assert r.json() == {"status": "degraded", "checks": {"db": "down"}}
     assert "hunter2" not in r.text
