@@ -57,7 +57,12 @@ def register_device(
 
 
 def _require_superuser(admin) -> None:
-    if not (admin and admin.is_active and admin.is_superuser):
+    if not (
+        admin
+        and admin.is_active
+        and admin.is_staff
+        and (admin.is_superuser or admin.has_perm("accounts.manage_staff_devices"))
+    ):
         raise PermissionDenied
 
 

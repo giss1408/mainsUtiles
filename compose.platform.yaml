@@ -1,0 +1,58 @@
+# Runs petitGombo's API on the shared platform network. PostgreSQL, Redis and ingress are provided
+# by regisse-platform/infra. The standalone docker-compose.prod.yml remains available separately.
+name: petitgombo
+
+x-backend: &backend
+  build:
+    context: ./backend
+    dockerfile: Dockerfile.platform
+    additional_contexts:
+      kit: ../regisse-platform/kit
+  image: ${PETITGOMBO_IMAGE:-petitgombo-backend:local}
+  env_file: .env.platform
+  restart: unless-stopped
+  init: true
+  networks: [infra_net]
+  read_only: true
+  tmpfs: ["/tmp:size=64m,mode=1777"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 256
+
+services:
+  web:
+    <<: *backend
+    container_name: petitgombo-web
+    environment:
+      RUN_MIGRATIONS: "1"
+    command: ["gunicorn", "config.wsgi", "--bind", "0.0.0.0:8000", "--workers", "3"]
+    volumes: [verification_data:/data/verification]
+    mem_limit: 512m
+    cpus: 1.0
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+
+  worker:
+    <<: *backend
+    container_name: petitgombo-worker
+    command: ["celery", "-A", "config", "worker", "--loglevel", "info"]
+    mem_limit: 384m
+    cpus: 1.0
+
+  beat:
+    <<: *backend
+    container_name: petitgombo-beat
+    command: ["celery", "-A", "config", "beat", "--loglevel", "info", "--schedule", "/tmp/celerybeat-schedule"]
+    mem_limit: 192m
+    cpus: 0.25
+
+volumes:
+  verification_data:
+
+networks:
+  infra_net:
+    external: true

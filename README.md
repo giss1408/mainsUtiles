@@ -10,6 +10,7 @@ implementation plans are in [docs/superpowers/plans](docs/superpowers/plans).
 - `mobile/apps/householder`, `mobile/apps/jobber`, `mobile/apps/staff` — the three apps.
 - `docs/threat-model.md` — threats, controls and their test status.
 - `docs/deployment.md` — running the backend in production with Docker.
+- `compose.platform.yaml` — running the backend on the shared Regisse platform infrastructure.
 
 ## Prerequisites
 
@@ -30,6 +31,10 @@ python3.13 -m venv .venv
 
 The web console is at http://localhost:8000/admin/ and the API schema at
 http://localhost:8000/api/schema/.
+
+For the browser back office, follow the shared-platform deployment steps in
+[docs/deployment.md](docs/deployment.md#shared-platform-deployment). Do not enable SSO in the
+standalone image: it intentionally does not include the platform's `regisse-kit`.
 
 ## Tests and lint
 

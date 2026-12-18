@@ -96,6 +96,40 @@ The mobile apps must be built with the production address:
 flutter build apk --release --dart-define=API_BASE_URL=https://<SITE_DOMAIN>
 ```
 
+## Shared platform deployment
+
+Use this path when the platform console owns browser staff authentication. It builds the backend
+with `regisse-kit` from the sibling `regisse-platform/kit` checkout and connects only to the shared
+infrastructure; the standalone `docker-compose.prod.yml` remains unchanged.
+
+1. Deploy `regisse-platform/infra` and provision a dedicated database, Redis user, and Caddy route
+   for `petitgombo`, with the upstream `petitgombo-web:8000`, PostGIS enabled, and an IP allowlist
+   for the Django `/admin/` route (or keep that route private). Add the product service key to
+   central auth with `infra/scripts/add-service-key.sh petitgombo`.
+2. Copy `.env.platform.example` to `.env.platform`, set mode `600`, and fill in the shared
+   `DATABASE_URL` and `REDIS_URL` generated for the product, `SECRET_KEY`, `FIELD_ENCRYPTION_KEY`,
+   public host, and console origin. Preserve `FIELD_ENCRYPTION_KEY` and keep an off-server backup.
+   Keep `TRUST_PROXY_HEADERS=1`; the shared Caddy proxy supplies the client IP.
+   Set `SSO_ISSUER` to the exact central-auth issuer and `SSO_AUTH_URL`/`SSO_JWKS_URL` to that auth
+   service. Set `SSO_SERVICE_KEY` to the same value as `AUTH_SERVICE_KEYS_JSON.petitgombo` on auth.
+   `CONSOLE_CORS_ORIGINS` must contain the console's exact HTTPS origin, without a trailing slash.
+3. Build and start from the `mainsUtiles` repository root. The sibling platform checkout is required
+   by the Docker build context:
+
+   ```bash
+   docker compose -f compose.platform.yaml --env-file .env.platform up -d --build
+   ```
+
+   The web container runs migrations on startup. The worker and scheduler use the same platform
+   image. The API is exposed only through the shared Caddy route; do not publish port 8000.
+4. Set `VITE_PETITGOMBO_API_BASE` on the console to the public API origin. Add that same origin to
+   the console Content-Security-Policy `connect-src` and `img-src` directives, and ensure the
+   console's exact origin is configured in `CONSOLE_CORS_ORIGINS`.
+
+SSO remains fail-closed when disabled or misconfigured. Browser users must be created centrally as
+`petitgombo` / `platform_admin` with TOTP enabled; local mobile staff accounts and device approvals
+remain separate. Do not copy the shared service key into the browser.
+
 ## Updating
 
 ```bash

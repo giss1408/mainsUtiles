@@ -34,6 +34,7 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     phone = models.CharField(max_length=20, blank=True, default="")
+    auth_user_id = models.UUIDField(null=True, blank=True, unique=True)
     role = models.CharField(max_length=20, choices=Role.choices)
     username = models.CharField(max_length=150, unique=True, null=True, blank=True)
     is_staff = models.BooleanField(default=False)
@@ -85,6 +86,9 @@ class Device(models.Model):
             models.UniqueConstraint(
                 fields=["user"], condition=Q(status="active"), name="one_active_device_per_user"
             ),
+        ]
+        permissions = [
+            ("manage_staff_devices", "Peut activer ou révoquer les appareils du personnel"),
         ]
 
     def __str__(self):

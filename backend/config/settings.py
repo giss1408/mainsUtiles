@@ -20,6 +20,16 @@ ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1", "10
 if not DEBUG and SECRET_KEY in ("", DEV_SECRET_KEY):
     raise ImproperlyConfigured("SECRET_KEY must be set to a private random value when DEBUG is off.")
 
+SSO_ENABLED = env.bool("SSO_ENABLED", default=False)
+SSO_ISSUER = env.str("SSO_ISSUER", default="")
+SSO_JWKS_URL = env.str("SSO_JWKS_URL", default="")
+SSO_AUTH_URL = env.str("SSO_AUTH_URL", default="")
+SSO_AUDIENCE = env.str("SSO_AUDIENCE", default="petitgombo")
+SSO_SERVICE_KEY = env.str("SSO_SERVICE_KEY", default="")
+CONSOLE_CORS_ORIGINS = env.list("CONSOLE_CORS_ORIGINS", default=[])
+if SSO_ENABLED and not all((SSO_ISSUER, SSO_JWKS_URL, SSO_AUTH_URL, SSO_SERVICE_KEY)):
+    raise ImproperlyConfigured("SSO requires issuer, JWKS URL, auth URL and service key.")
+
 # Encrypts identity photos and sensitive fields. Losing it makes them unreadable.
 DEV_FIELD_ENCRYPTION_KEY = "ZGV2LW9ubHktcGV0aXRnb21iby1maWVsZC1rZXktMDA="
 # An empty value (a line left blank in .env) means "use the development key".
@@ -55,9 +65,16 @@ INSTALLED_APPS = [
 ]
 
 AUTH_USER_MODEL = "accounts.User"
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "apps.core.middleware.ConsoleCorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
