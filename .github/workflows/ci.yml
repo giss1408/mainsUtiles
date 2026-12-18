@@ -10,12 +10,12 @@ jobs:
       db:
         image: postgis/postgis:16-3.4
         env:
-          POSTGRES_DB: petitgombo
-          POSTGRES_USER: petitgombo
-          POSTGRES_PASSWORD: petitgombo
+          POSTGRES_DB: gombos
+          POSTGRES_USER: gombos
+          POSTGRES_PASSWORD: gombos
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U petitgombo" --health-interval 5s
+          --health-cmd "pg_isready -U gombos" --health-interval 5s
           --health-timeout 3s --health-retries 10
       redis:
         image: redis:7-alpine
@@ -29,7 +29,7 @@ jobs:
       - run: ruff check backend
       - run: pytest
         working-directory: backend
-      - run: docker build -t petitgombo-backend backend
+      - run: docker build -t gombos-backend backend
       - run: docker compose -f docker-compose.prod.yml --env-file .env.prod.example config --quiet
 
   mobile:
@@ -41,7 +41,7 @@ jobs:
           flutter-version: "3.24.2"
       - name: Analyze and test every Dart package
         run: |
-          for dir in mobile/packages/petitgombo_core mobile/apps/jobber mobile/apps/householder mobile/apps/staff; do
+          for dir in mobile/packages/gombos_core mobile/apps/jobber mobile/apps/householder mobile/apps/staff; do
             if [ -d "$dir" ]; then
               (cd "$dir" && flutter pub get && flutter analyze && flutter test)
             fi

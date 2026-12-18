@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:petitgombo_core/petitgombo_core.dart';
+import 'package:gombos_core/gombos_core.dart';
 
 /// One enrolment application as staff see it.
 class EnrolmentItem {

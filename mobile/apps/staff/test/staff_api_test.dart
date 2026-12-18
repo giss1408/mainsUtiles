@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:petitgombo_core/petitgombo_core.dart';
+import 'package:gombos_core/gombos_core.dart';
 import 'package:staff/src/staff_api.dart';
 
 import 'support/fake_adapter.dart';

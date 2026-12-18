@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** A running petitGombo backend and three Flutter apps (householder, jobber, staff) in which a user can apply to enrol a device, staff approve the application in the staff app or the web console and send a confirmation number by WhatsApp, and the enrolled device can sign in with its own key.
+**Goal:** A running Gombos backend and three Flutter apps (householder, jobber, staff) in which a user can apply to enrol a device, staff approve the application in the staff app or the web console and send a confirmation number by WhatsApp, and the enrolled device can sign in with its own key.
 
-**Architecture:** A Django modular monolith (`backend/`) exposing a versioned REST API and the staff console through Django admin. Three thin Flutter apps (`mobile/apps/jobber`, `mobile/apps/householder`, `mobile/apps/staff`) share one package (`mobile/packages/petitgombo_core`) that holds the API client, device identity and enrolment screens. External services sit behind provider interfaces with mocks.
+**Architecture:** A Django modular monolith (`backend/`) exposing a versioned REST API and the staff console through Django admin. Three thin Flutter apps (`mobile/apps/jobber`, `mobile/apps/householder`, `mobile/apps/staff`) share one package (`mobile/packages/gombos_core`) that holds the API client, device identity and enrolment screens. External services sit behind provider interfaces with mocks.
 
 **Tech Stack:** Python 3.13, Django 5.2, Django REST Framework, drf-spectacular, PostgreSQL 16 (PostGIS image), Redis 7, Celery, PyJWT, cryptography, phonenumbers, pytest. Flutter 3.24 / Dart 3.5, flutter_riverpod, go_router, dio, flutter_secure_storage, cryptography.
 
@@ -58,7 +58,7 @@ backend/
                  test_enrolment_service.py test_enrolment_api.py test_device_auth.py
                  test_console.py test_full_flow.py
 mobile/
-  packages/petitgombo_core/  lib/petitgombo_core.dart  lib/src/{api,auth,enrolment,app}/...  test/...
+  packages/gombos_core/  lib/gombos_core.dart  lib/src/{api,auth,enrolment,app}/...  test/...
   apps/jobber/       lib/main.dart  test/app_test.dart
   apps/householder/  lib/main.dart  test/app_test.dart
   apps/staff/        lib/main.dart  lib/src/{staff_api,staff_session,login,queue,detail}...  test/...
@@ -86,7 +86,7 @@ git init && git checkout -b feat/foundation-enrolment
 ```
 `.gitignore` covers `.venv/`, `__pycache__/`, `.env`, `*.pyc`, `.pytest_cache/`, `mobile/**/build/`, `mobile/**/.dart_tool/`, `.DS_Store`. Keep `skill.original.md` out of git by listing it too.
 
-- [ ] **Step 2: Write `docker-compose.yml`** with two services: `db` (`postgis/postgis:16-3.4`, port 5432, database/user/password `petitgombo`, named volume) and `redis` (`redis:7-alpine`, port 6379). Run `docker compose up -d` and expect both containers healthy.
+- [ ] **Step 2: Write `docker-compose.yml`** with two services: `db` (`postgis/postgis:16-3.4`, port 5432, database/user/password `gombos`, named volume) and `redis` (`redis:7-alpine`, port 6379). Run `docker compose up -d` and expect both containers healthy.
 
 - [ ] **Step 3: Create the virtualenv and dependencies**
 
@@ -112,7 +112,7 @@ def test_settings_use_postgres(settings):
 
 - [ ] **Step 5: Run** `.venv/bin/pytest tests/test_health.py -v` — expected FAIL (no Django project).
 
-- [ ] **Step 6: Create the project.** `config/settings.py` reads everything through `django-environ` (`DATABASE_URL`, `REDIS_URL`, `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`). Installed apps: Django contrib (admin, auth, contenttypes, sessions, messages, staticfiles), `rest_framework`, `drf_spectacular`, `apps.core`, `apps.providers`, `apps.audit`, `apps.accounts`. `USE_TZ = True`. Cache: Redis from `REDIS_URL`; `pytest.ini` sets `DJANGO_SETTINGS_MODULE=config.settings` and tests override the cache to `LocMemCache` via an autouse fixture in `tests/conftest.py`. `config/celery.py` defines `app = Celery("petitgombo")` configured from settings with `CELERY_BROKER_URL = REDIS_URL`. `config/urls.py` routes `healthz`, `admin/`, `api/v1/` (empty include for now), `api/schema/` (drf-spectacular). `healthz` runs `SELECT 1` and returns the JSON above.
+- [ ] **Step 6: Create the project.** `config/settings.py` reads everything through `django-environ` (`DATABASE_URL`, `REDIS_URL`, `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`). Installed apps: Django contrib (admin, auth, contenttypes, sessions, messages, staticfiles), `rest_framework`, `drf_spectacular`, `apps.core`, `apps.providers`, `apps.audit`, `apps.accounts`. `USE_TZ = True`. Cache: Redis from `REDIS_URL`; `pytest.ini` sets `DJANGO_SETTINGS_MODULE=config.settings` and tests override the cache to `LocMemCache` via an autouse fixture in `tests/conftest.py`. `config/celery.py` defines `app = Celery("gombos")` configured from settings with `CELERY_BROKER_URL = REDIS_URL`. `config/urls.py` routes `healthz`, `admin/`, `api/v1/` (empty include for now), `api/schema/` (drf-spectacular). `healthz` runs `SELECT 1` and returns the JSON above.
 
 - [ ] **Step 7: Run** `.venv/bin/pytest -v` and `.venv/bin/ruff check .` — expected PASS, no lint errors.
 
@@ -265,7 +265,7 @@ Add fixtures `staff_user` (staff role, in `enrolment_agent`) and `make_device(us
   - `issue_code(req, *, staff) -> str` (returns the six-digit number in plain text, once)
   - `confirm(req, *, client_token: str, code: str) -> Device`
   - `check_client_token(req, client_token: str) -> bool`
-  - `CONFIRMATION_MESSAGE = "petitGombo : votre numéro de confirmation est {code}. Saisissez-le dans l'application. Ne le partagez avec personne : notre équipe ne vous le demandera jamais."`
+  - `CONFIRMATION_MESSAGE = "Gombos : votre numéro de confirmation est {code}. Saisissez-le dans l'application. Ne le partagez avec personne : notre équipe ne vous le demandera jamais."`
 - Produces Celery task `apps.accounts.tasks.expire_stale_enrolments() -> int`, scheduled hourly in `CELERY_BEAT_SCHEDULE`.
 
 **Rules the implementation must follow** (each is covered by a test below):
@@ -389,7 +389,7 @@ Write each in full. Fixtures: `api_client` (DRF `APIClient`), `payload` (valid b
   - `@dataclass TokenPair(access: str, refresh: str)`
   - `class AuthError(Exception)` with `code` in `unknown_device | device_revoked | challenge_invalid | signature_invalid | refresh_invalid`
   - `create_challenge(device_id: UUID) -> str` — random nonce stored in the Django cache under `auth-challenge:{device_id}`, single use.
-  - `sign_in(device_id: UUID, nonce: str, signature_b64: str) -> TokenPair` — verifies an Ed25519 signature over the UTF-8 bytes of `petitgombo-auth:{device_id}:{nonce}` with the device's stored public key.
+  - `sign_in(device_id: UUID, nonce: str, signature_b64: str) -> TokenPair` — verifies an Ed25519 signature over the UTF-8 bytes of `gombos-auth:{device_id}:{nonce}` with the device's stored public key.
   - `rotate(refresh: str) -> TokenPair` — marks the old token rotated and issues a new pair. Presenting an already-rotated token revokes every refresh token of that device and raises `refresh_invalid`.
   - Access token: HS256 JWT signed with `SECRET_KEY`, claims `sub` (user id), `did` (device id), `role`, `exp`. Refresh token: 32 random bytes, URL-safe, stored only as SHA-256.
 - Produces `authentication.DeviceJWTAuthentication` (sets `request.user`, `request.auth = Device`; rejects a revoked device or inactive user with 401) as the default DRF authentication class, with `IsAuthenticated` as the default permission; the enrolment views opt out explicitly.
@@ -401,7 +401,7 @@ Write each in full. Fixtures: `api_client` (DRF `APIClient`), `payload` (valid b
 ```python
 def test_sign_in_with_valid_signature_returns_tokens_and_me_works(api_client, enrolled):
     nonce = api_client.post("/api/v1/auth/challenge", {"device_id": enrolled.device_id}, format="json").json()["nonce"]
-    sig = enrolled.sign(f"petitgombo-auth:{enrolled.device_id}:{nonce}")
+    sig = enrolled.sign(f"gombos-auth:{enrolled.device_id}:{nonce}")
     tokens = api_client.post("/api/v1/auth/token", {"device_id": enrolled.device_id, "nonce": nonce, "signature": sig}, format="json").json()
     me = api_client.get("/api/v1/me", HTTP_AUTHORIZATION=f"Bearer {tokens['access']}").json()
     assert me["phone"] == "+2250708091011" and me["role"] == "jobber"
@@ -457,7 +457,7 @@ def test_approve_then_send_shows_whatsapp_link_with_working_code(agent_client, p
     r = agent_client.post(f"/admin/accounts/deviceenrolmentrequest/{pending_request.id}/send/")
     html = r.content.decode()
     assert r["Cache-Control"] == "no-store"
-    assert "https://wa.me/2250708091011?text=petitGombo" in html
+    assert "https://wa.me/2250708091011?text=Gombos" in html
     code = re.search(r"confirmation%20est%20(\d{6})", html).group(1)
     assert confirm(pending_request, client_token="tok", code=code).status == "active"
 
@@ -481,7 +481,7 @@ def test_admin_actions_are_read_only(...)
 ### Task 8: Flutter core package — API client, device identity, enrolment logic
 
 **Files:**
-- Create: `mobile/packages/petitgombo_core/pubspec.yaml`, `lib/petitgombo_core.dart`
+- Create: `mobile/packages/gombos_core/pubspec.yaml`, `lib/gombos_core.dart`
 - Create: `lib/src/api/api_client.dart`, `lib/src/api/api_error.dart`, `lib/src/auth/key_value_store.dart`, `lib/src/auth/device_identity.dart`, `lib/src/auth/session.dart`, `lib/src/enrolment/phone_format.dart`, `lib/src/enrolment/enrolment_state.dart`, `lib/src/enrolment/enrolment_controller.dart`
 - Test: `test/phone_format_test.dart`, `test/device_identity_test.dart`, `test/api_client_test.dart`, `test/enrolment_controller_test.dart`
 
@@ -501,7 +501,7 @@ def test_admin_actions_are_read_only(...)
   - `class EnrolmentController extends StateNotifier<EnrolmentState> { EnrolmentController({required ApiClient api, required DeviceIdentity identity, required Session session, required KeyValueStore store, required AppRole role, required String deviceModel}); Future<void> resume(); Future<void> submitPhone(String input); Future<void> refresh(); Future<void> submitCode(String code); Future<void> startOver(); }`
 - Behaviour: the application id is persisted under `enrolment.application_id` so `resume()` restores the right state after the app is closed. `submitPhone` with an invalid number sets `EnrolmentFailure("Numéro de téléphone invalide.")` without a network call. Server status maps `pending → EnrolmentPending`, `held → EnrolmentHeld`, `awaiting_code → EnrolmentAwaitingCode`, `refused`, `locked`, `expired` likewise. `submitCode` on success calls `session.signIn()` and sets `EnrolmentDone`; on `code_invalid|code_replaced|code_expired` it stays in `EnrolmentAwaitingCode` with the server's message; on `locked` it sets `EnrolmentLocked`. A `network` error sets `EnrolmentFailure("Pas de connexion. Réessayez.")` and keeps the stored application id. `startOver` deletes the stored application id and returns to `EnrolmentInitial` (the device identity is kept).
 
-- [ ] **Step 1: Create the package** — `flutter create --template=package mobile/packages/petitgombo_core`, then set the dependencies above.
+- [ ] **Step 1: Create the package** — `flutter create --template=package mobile/packages/gombos_core`, then set the dependencies above.
 
 - [ ] **Step 2: Write the failing tests**
 
@@ -544,7 +544,7 @@ test('startOver clears the application id but keeps the device id', ...);
 ```
 Write each in full.
 
-- [ ] **Step 3: Run** `cd mobile/packages/petitgombo_core && flutter test` — expected FAIL (symbols missing).
+- [ ] **Step 3: Run** `cd mobile/packages/gombos_core && flutter test` — expected FAIL (symbols missing).
 - [ ] **Step 4: Implement** the files listed.
 - [ ] **Step 5: Run** `flutter test && flutter analyze` — expected all tests pass, no issues.
 - [ ] **Step 6: Commit** — `feat(mobile): core package with API client, device identity, enrolment logic`.
@@ -554,15 +554,15 @@ Write each in full.
 ### Task 9: Flutter apps — enrolment screens in both apps
 
 **Files:**
-- Create: `mobile/packages/petitgombo_core/lib/src/app/petitgombo_app.dart`, `lib/src/app/theme.dart`, `lib/src/app/providers.dart`, `lib/src/enrolment/screens/phone_entry_screen.dart`, `waiting_screen.dart`, `code_entry_screen.dart`, `outcome_screen.dart`, `lib/src/home/home_placeholder_screen.dart`
+- Create: `mobile/packages/gombos_core/lib/src/app/gombos_app.dart`, `lib/src/app/theme.dart`, `lib/src/app/providers.dart`, `lib/src/enrolment/screens/phone_entry_screen.dart`, `waiting_screen.dart`, `code_entry_screen.dart`, `outcome_screen.dart`, `lib/src/home/home_placeholder_screen.dart`
 - Create: `mobile/apps/jobber` and `mobile/apps/householder` (`lib/main.dart`, `test/app_test.dart`)
 - Modify: `README.md`, `docs/threat-model.md`
-- Test: `mobile/packages/petitgombo_core/test/enrolment_screens_test.dart`, the two `app_test.dart`
+- Test: `mobile/packages/gombos_core/test/enrolment_screens_test.dart`, the two `app_test.dart`
 
 **Interfaces:**
 - Consumes: everything Task 8 produces.
-- Produces: `class PetitGomboApp extends StatelessWidget { const PetitGomboApp({required AppRole role, List<Override> overrides = const []}); }` — builds the `ProviderScope`, router and theme. Riverpod providers in `providers.dart`: `keyValueStoreProvider`, `dioProvider` (base URL from `String.fromEnvironment('API_BASE_URL', defaultValue: 'http://10.0.2.2:8000')`, 15 s timeouts), `apiClientProvider`, `deviceIdentityProvider`, `sessionProvider`, `enrolmentControllerProvider`.
-- Each app's `main.dart` is only `runApp(const PetitGomboApp(role: AppRole.jobber))` (or `.householder`). Android application ids: `com.regisse.petitgombo.jobber` and, for the householder app, `com.regisse.petitgombo` (set `applicationId` and `namespace` by hand in `android/app/build.gradle` after `flutter create`). App names: "petitGombo Jobber", "petitGombo".
+- Produces: `class GombosApp extends StatelessWidget { const GombosApp({required AppRole role, List<Override> overrides = const []}); }` — builds the `ProviderScope`, router and theme. Riverpod providers in `providers.dart`: `keyValueStoreProvider`, `dioProvider` (base URL from `String.fromEnvironment('API_BASE_URL', defaultValue: 'http://10.0.2.2:8000')`, 15 s timeouts), `apiClientProvider`, `deviceIdentityProvider`, `sessionProvider`, `enrolmentControllerProvider`.
+- Each app's `main.dart` is only `runApp(const GombosApp(role: AppRole.jobber))` (or `.householder`). Android application ids: `com.regisse.gombos.jobber` and, for the householder app, `com.regisse.gombos` (set `applicationId` and `namespace` by hand in `android/app/build.gradle` after `flutter create`). App names: "Gombos Jobber", "Gombos".
 - Theme: Material 3, light only, white background, primary deep green `#1B5E20`, accent warm orange `#F57C00` (the spec's logo colours), minimum touch target 48 dp, system font, text scaling respected. Follow the `flutter-mobile-ui` skill when building the theme and screens.
 - Routing: on start the app calls `session.restore()`; a restored session goes to the home placeholder, otherwise `enrolmentController.resume()` decides the screen from the state.
 - Screens and exact copy:
@@ -578,10 +578,10 @@ Write each in full.
 - [ ] **Step 1: Create the apps**
 
 ```bash
-cd mobile/apps && flutter create --org com.regisse.petitgombo --platforms android --project-name jobber jobber
-flutter create --org com.regisse.petitgombo --platforms android --project-name householder householder
+cd mobile/apps && flutter create --org com.regisse.gombos --platforms android --project-name jobber jobber
+flutter create --org com.regisse.gombos --platforms android --project-name householder householder
 ```
-Add `petitgombo_core` as a path dependency in both; delete the generated counter code and test.
+Add `gombos_core` as a path dependency in both; delete the generated counter code and test.
 
 - [ ] **Step 2: Write the failing widget tests** (controller replaced through `overrides` with a fake holding a fixed state)
 
@@ -602,11 +602,11 @@ testWidgets('locked shows Nouvelle demande and calls startOver', ...);
 testWidgets('failure keeps the typed phone number', ...);
 testWidgets('done shows the home placeholder with the role label', ...);      // 'Mini-jobber' for AppRole.jobber
 ```
-Each `app_test.dart` pumps `PetitGomboApp` with in-memory overrides and expects the phone screen; the householder test also expects no "Mini-jobber" text.
+Each `app_test.dart` pumps `GombosApp` with in-memory overrides and expects the phone screen; the householder test also expects no "Mini-jobber" text.
 
 - [ ] **Step 3: Run** `flutter test` in the three packages — expected FAIL.
 - [ ] **Step 4: Implement** the theme, providers, screens and the two `main.dart` files.
-- [ ] **Step 5: Run** `flutter test && flutter analyze` in `mobile/packages/petitgombo_core`, `mobile/apps/jobber`, `mobile/apps/householder` — expected all pass, no issues.
+- [ ] **Step 5: Run** `flutter test && flutter analyze` in `mobile/packages/gombos_core`, `mobile/apps/jobber`, `mobile/apps/householder` — expected all pass, no issues.
 - [ ] **Step 6: End-to-end manual check.** With the backend running, start the jobber app on an Android emulator (`flutter run`), enter `0708091011`, approve and send in `/admin/`, read the number from the WhatsApp link, type it in the app, and reach "Bienvenue". Close and reopen the app: it opens on "Bienvenue" without asking again. Record the result (or the reason it could not be run, for example no emulator) in the task notes.
 - [ ] **Step 7: Update the documents.** README: how to run each app and pass `API_BASE_URL`. Threat model: mark fake-support wording (the "never ask for this number" messages) as `built`.
 - [ ] **Step 8: Commit** — `feat(mobile): householder and jobber apps with device enrolment`.
@@ -682,9 +682,9 @@ Write each in full. Fixtures: `staff_key` (Ed25519 key plus helpers), `active_st
 - Test: `mobile/apps/staff/test/staff_api_test.dart`, `staff_controller_test.dart`, `screens_test.dart`
 
 **Interfaces:**
-- Consumes: Task 10 endpoints; from `petitgombo_core`: `DeviceIdentity`, `KeyValueStore`, `ApiError`, `TokenPair`, theme, `dioProvider`.
+- Consumes: Task 10 endpoints; from `gombos_core`: `DeviceIdentity`, `KeyValueStore`, `ApiError`, `TokenPair`, theme, `dioProvider`.
 - Extra dependency: `url_launcher ^6.3.0`.
-- Android application id `com.regisse.petitgombo.staff`, app name "petitGombo Staff".
+- Android application id `com.regisse.gombos.staff`, app name "Gombos Staff".
 - Produces:
   - `class StaffApi { StaffApi(Dio dio); Future<String> registerDevice({required String username, required String password, required String deviceId, required String deviceModel, required String platform, required String publicKey}); Future<TokenPair> login({required String username, required String password, required String deviceId, required String nonce, required String signature}); Future<String> challenge(String deviceId); Future<StaffMe> me(String access); Future<List<EnrolmentItem>> enrolments(String access, {String status = 'pending'}); Future<EnrolmentItem> enrolment(String access, String id); Future<EnrolmentItem> approve(String access, String id); Future<EnrolmentItem> refuse(String access, String id, String reason); Future<EnrolmentItem> hold(String access, String id, String reason); Future<Uri> send(String access, String id); }`
   - `class EnrolmentItem { id, phone, role, kind, status, flags, deviceModel, platform, integrityVerdict, createdAt, reason }`, `class StaffMe { id, username, permissions }`
@@ -699,7 +699,7 @@ Write each in full. Fixtures: `staff_key` (Ed25519 key plus helpers), `active_st
   - Buttons the staff member lacks permission for (from `StaffMe.permissions`) are hidden. A `401` anywhere returns to the login screen. Server error messages are shown in a banner.
   - `MainActivity.onCreate` sets `WindowManager.LayoutParams.FLAG_SECURE` so screenshots and screen recording are blocked.
 
-- [ ] **Step 1: Create the app** — `cd mobile/apps && flutter create --org com.regisse.petitgombo --platforms android --project-name staff staff`; add the dependencies; remove the generated counter code.
+- [ ] **Step 1: Create the app** — `cd mobile/apps && flutter create --org com.regisse.gombos --platforms android --project-name staff staff`; add the dependencies; remove the generated counter code.
 - [ ] **Step 2: Write the failing tests**
 
 ```dart
@@ -761,7 +761,7 @@ def test_forwarded_ip_is_used_only_when_proxy_is_trusted(...)
 ```
 - [ ] **Step 2: Run** — expected FAIL.
 - [ ] **Step 3: Implement** the settings, Dockerfile, entrypoint, compose file and Caddyfile.
-- [ ] **Step 4: Verify** — `.venv/bin/pytest -v`; `docker build -t petitgombo-backend backend`; `docker compose -f docker-compose.prod.yml --env-file .env.prod.example config` exits 0; start the stack locally with a throwaway env file and expect `curl -k https://localhost/healthz` (or the `web` container's `/healthz`) to return `{"status": "ok"}`. Add the `docker build` to CI.
+- [ ] **Step 4: Verify** — `.venv/bin/pytest -v`; `docker build -t gombos-backend backend`; `docker compose -f docker-compose.prod.yml --env-file .env.prod.example config` exits 0; start the stack locally with a throwaway env file and expect `curl -k https://localhost/healthz` (or the `web` container's `/healthz`) to return `{"status": "ok"}`. Add the `docker build` to CI.
 - [ ] **Step 5: Write `docs/deployment.md`**: server requirements, first deployment, updating (pull, build, `up -d`), database backup and restore commands, what is still open (hosting location pending the data-protection decision, off-server backups, monitoring).
 - [ ] **Step 6: Commit** — `feat: production Docker deployment`.
 

@@ -21,7 +21,7 @@ class ConsoleCorsMiddleware:
         else:
             response = self.get_response(request)
 
-        if request.path.startswith("/api/v1/admin/petitgombo/"):
+        if request.path.startswith("/api/v1/admin/gombos/"):
             response["Cache-Control"] = "no-store"
             response["Pragma"] = "no-cache"
         if origin in self._origins():

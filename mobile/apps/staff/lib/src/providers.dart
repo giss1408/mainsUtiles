@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:petitgombo_core/petitgombo_core.dart';
+import 'package:gombos_core/gombos_core.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'staff_api.dart';

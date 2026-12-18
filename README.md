@@ -1,4 +1,4 @@
-# petitGombo
+# Gombos
 
 Safety-first mini-job marketplace. The product specification is in [skill.md](skill.md);
 implementation plans are in [docs/superpowers/plans](docs/superpowers/plans).
@@ -6,7 +6,7 @@ implementation plans are in [docs/superpowers/plans](docs/superpowers/plans).
 ## Layout
 
 - `backend/` — Django API, staff web console (Django admin), Celery tasks.
-- `mobile/packages/petitgombo_core` — shared Flutter code.
+- `mobile/packages/gombos_core` — shared Flutter code.
 - `mobile/apps/householder`, `mobile/apps/jobber`, `mobile/apps/staff` — the three apps.
 - `docs/threat-model.md` — threats, controls and their test status.
 - `docs/deployment.md` — running the backend in production with Docker.
@@ -56,7 +56,7 @@ These are not settled by the code and must be supplied by the business:
   contracted they are stored by the backend, encrypted. This must be settled before launch.
 - Labour status of mini-jobbers, insurance cover.
 - Safety desk staffing and hours, incident protocol, police contact, emergency numbers.
-- Trademark, domain and store availability of the name "petitGombo".
+- Trademark, domain and store availability of the name "Gombos".
 
 ## Trying the enrolment flow by hand
 
@@ -73,14 +73,14 @@ Then open the web console, go to "Demandes d'enrôlement", approve the applicati
 
 ## Mobile apps
 
-Flutter 3.24 or later. The shared code is in `mobile/packages/petitgombo_core`; each app is a thin
+Flutter 3.24 or later. The shared code is in `mobile/packages/gombos_core`; each app is a thin
 entry point.
 
 | App | Folder | Android id |
 |-----|--------|------------|
-| petitGombo (householders) | `mobile/apps/householder` | `com.regisse.petitgombo` |
-| petitGombo Jobber | `mobile/apps/jobber` | `com.regisse.petitgombo.jobber` |
-| petitGombo Staff | `mobile/apps/staff` | `com.regisse.petitgombo.staff` |
+| Gombos (householders) | `mobile/apps/householder` | `com.regisse.gombos` |
+| Gombos Jobber | `mobile/apps/jobber` | `com.regisse.gombos.jobber` |
+| Gombos Staff | `mobile/apps/staff` | `com.regisse.gombos.staff` |
 
 ```bash
 cd mobile/apps/jobber            # or mobile/apps/householder, mobile/apps/staff

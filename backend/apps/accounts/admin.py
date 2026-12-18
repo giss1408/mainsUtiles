@@ -6,8 +6,8 @@ from . import console_views
 from .models import DeviceEnrolmentRequest, StaffDevice, User
 from .services import staff_auth
 
-admin.site.site_header = "petitGombo — console"
-admin.site.site_title = "petitGombo"
+admin.site.site_header = "Gombos — console"
+admin.site.site_title = "Gombos"
 admin.site.index_title = "Opérations"
 
 

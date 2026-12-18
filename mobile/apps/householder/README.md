@@ -1,4 +1,4 @@
-# petitgombo
+# gombos
 
 A new Flutter project.
 

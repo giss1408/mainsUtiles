@@ -37,7 +37,7 @@ def test_approve_then_send_shows_whatsapp_link_with_working_code(agent_client, p
     html = r.content.decode()
     assert r.status_code == 200
     assert "no-store" in r["Cache-Control"]
-    assert "https://wa.me/2250708091011?text=petitGombo" in html
+    assert "https://wa.me/2250708091011?text=Gombos" in html
     assert "Ouvrir WhatsApp" in html and "+2250700000000" in html
     code = re.search(r"confirmation%20est%20(\d{6})", html).group(1)
     assert html.count(code) == 1

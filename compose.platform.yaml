@@ -1,6 +1,6 @@
-# Runs petitGombo's API on the shared platform network. PostgreSQL, Redis and ingress are provided
+# Runs Gombos's API on the shared platform network. PostgreSQL, Redis and ingress are provided
 # by regisse-platform/infra. The standalone docker-compose.prod.yml remains available separately.
-name: petitgombo
+name: gombos
 
 x-backend: &backend
   build:
@@ -8,7 +8,7 @@ x-backend: &backend
     dockerfile: Dockerfile.platform
     additional_contexts:
       kit: ../regisse-platform/kit
-  image: ${PETITGOMBO_IMAGE:-petitgombo-backend:local}
+  image: ${GOMBOS_IMAGE:-gombos-backend:local}
   env_file: .env.platform
   restart: unless-stopped
   init: true
@@ -22,7 +22,7 @@ x-backend: &backend
 services:
   web:
     <<: *backend
-    container_name: petitgombo-web
+    container_name: gombos-web
     environment:
       RUN_MIGRATIONS: "1"
     command: ["gunicorn", "config.wsgi", "--bind", "0.0.0.0:8000", "--workers", "3"]
@@ -38,14 +38,14 @@ services:
 
   worker:
     <<: *backend
-    container_name: petitgombo-worker
+    container_name: gombos-worker
     command: ["celery", "-A", "config", "worker", "--loglevel", "info"]
     mem_limit: 384m
     cpus: 1.0
 
   beat:
     <<: *backend
-    container_name: petitgombo-beat
+    container_name: gombos-beat
     command: ["celery", "-A", "config", "beat", "--loglevel", "info", "--schedule", "/tmp/celerybeat-schedule"]
     mem_limit: 192m
     cpus: 0.25

@@ -17,7 +17,7 @@ def challenge(api_client, device_id):
 
 def token_call(api_client, key, nonce, signer=None):
     signer = signer or key
-    signature = signer.sign(f"petitgombo-auth:{key.device_id}:{nonce}")
+    signature = signer.sign(f"gombos-auth:{key.device_id}:{nonce}")
     body = {"device_id": key.device_id, "nonce": nonce, "signature": signature}
     return api_client.post("/api/v1/auth/token", body, format="json")
 

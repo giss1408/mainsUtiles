@@ -20,7 +20,7 @@ except ImportError:  # SSO is unavailable in standalone backend images; the API 
 
 from apps.accounts.models import Role, User
 
-GROUP_NAME = "petitgombo_platform_admin"
+GROUP_NAME = "gombos_platform_admin"
 
 
 class AuthUnavailable(APIException):

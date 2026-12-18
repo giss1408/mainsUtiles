@@ -336,10 +336,10 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.3.0"
-  petitgombo_core:
+  gombos_core:
     dependency: "direct main"
     description:
-      path: "../../packages/petitgombo_core"
+      path: "../../packages/gombos_core"
       relative: true
     source: path
     version: "0.1.0"

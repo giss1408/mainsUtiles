@@ -1,4 +1,4 @@
-import 'package:petitgombo_core/petitgombo_core.dart';
+import 'package:gombos_core/gombos_core.dart';
 import 'package:staff/src/staff_api.dart';
 import 'package:staff/src/staff_controller.dart';
 import 'package:staff/src/staff_session.dart';

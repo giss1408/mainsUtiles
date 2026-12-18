@@ -1,4 +1,4 @@
-import 'package:petitgombo_core/petitgombo_core.dart';
+import 'package:gombos_core/gombos_core.dart';
 
 import 'staff_api.dart';
 
@@ -33,7 +33,7 @@ class StaffSession {
     }
     final deviceId = await _identity.deviceId();
     final nonce = await _api.challenge(deviceId);
-    final signature = await _identity.sign('petitgombo-auth:$deviceId:$nonce');
+    final signature = await _identity.sign('gombos-auth:$deviceId:$nonce');
     final tokens = await _api.login(
       username: username,
       password: password,

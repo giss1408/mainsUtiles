@@ -22,7 +22,7 @@ Status = DeviceEnrolmentRequest.Status
 Kind = DeviceEnrolmentRequest.Kind
 
 CONFIRMATION_MESSAGE = (
-    "petitGombo : votre numéro de confirmation est {code}. Saisissez-le dans l'application. "
+    "Gombos : votre numéro de confirmation est {code}. Saisissez-le dans l'application. "
     "Ne le partagez avec personne : notre équipe ne vous le demandera jamais."
 )
 

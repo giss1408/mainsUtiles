@@ -1,4 +1,4 @@
-# petitGombo threat model
+# Gombos threat model
 
 Kept current with each feature. Status values: `planned` (designed in the spec, not built),
 `built` (code exists), `tested` (automated tests named in the last column).

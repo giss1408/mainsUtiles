@@ -14,7 +14,7 @@ from apps.verification.models import IdentityVerification, VerificationPhoto
 
 pytestmark = pytest.mark.django_db
 
-PETITGOMBO = "/api/v1/admin/petitgombo"
+GOMBOS = "/api/v1/admin/gombos"
 
 
 class PlatformPrincipal:
@@ -71,7 +71,7 @@ def test_sso_authentication_links_a_non_superuser_platform_actor(
     monkeypatch.setattr("apps.accounts.platform_sso.verifier", lambda: Verifier())
     monkeypatch.setattr("apps.accounts.platform_sso._active_session", lambda token, value: True)
     request = APIRequestFactory().get(
-        f"{PETITGOMBO}/staff", HTTP_AUTHORIZATION="Bearer signed-token"
+        f"{GOMBOS}/staff", HTTP_AUTHORIZATION="Bearer signed-token"
     )
 
     actor, verified = PlatformAdminAuthentication().authenticate(request)
@@ -99,7 +99,7 @@ def test_sso_rejects_a_non_admin_principal(monkeypatch, settings, platform_admin
 
     monkeypatch.setattr("apps.accounts.platform_sso.verifier", lambda: Verifier())
     request = APIRequestFactory().get(
-        f"{PETITGOMBO}/staff", HTTP_AUTHORIZATION="Bearer signed-token"
+        f"{GOMBOS}/staff", HTTP_AUTHORIZATION="Bearer signed-token"
     )
 
     from rest_framework.exceptions import AuthenticationFailed
@@ -110,7 +110,7 @@ def test_sso_rejects_a_non_admin_principal(monkeypatch, settings, platform_admin
 
 def test_platform_staff_update_is_atomic_when_password_validation_fails(platform_client, staff_user):
     response = platform_client.patch(
-        f"{PETITGOMBO}/staff/{staff_user.pk}",
+        f"{GOMBOS}/staff/{staff_user.pk}",
         {"is_active": False, "groups": ["offer_moderator"], "password": "password123"},
         format="json",
     )
@@ -134,7 +134,7 @@ def test_platform_admin_can_activate_a_local_staff_device(
         status=Device.Status.PENDING,
     )
 
-    response = platform_client.post(f"{PETITGOMBO}/staff-devices/{device.pk}/activate", {}, format="json")
+    response = platform_client.post(f"{GOMBOS}/staff-devices/{device.pk}/activate", {}, format="json")
 
     device.refresh_from_db()
     assert response.status_code == 200
@@ -168,8 +168,8 @@ def test_review_queues_are_paginated_and_never_cached(platform_client):
             document_type="cni",
         )
 
-    first = platform_client.get(f"{PETITGOMBO}/verifications/identities?status=all")
-    second = platform_client.get(f"{PETITGOMBO}/verifications/identities?status=all&page=2")
+    first = platform_client.get(f"{GOMBOS}/verifications/identities?status=all")
+    second = platform_client.get(f"{GOMBOS}/verifications/identities?status=all&page=2")
 
     assert first.status_code == 200
     assert first.json()["count"] == 21
@@ -196,8 +196,8 @@ def test_offer_queue_is_paginated_and_never_cached(platform_client):
             sent_at=now,
         )
 
-    first = platform_client.get(f"{PETITGOMBO}/offers?status=in_review")
-    second = platform_client.get(f"{PETITGOMBO}/offers?status=in_review&page=2")
+    first = platform_client.get(f"{GOMBOS}/offers?status=in_review")
+    second = platform_client.get(f"{GOMBOS}/offers?status=in_review&page=2")
 
     assert first.status_code == 200
     assert first.json()["count"] == 21
@@ -211,13 +211,13 @@ def test_offer_queue_is_paginated_and_never_cached(platform_client):
 def test_platform_cors_allows_only_configured_console_origins(api_client, settings):
     settings.CONSOLE_CORS_ORIGINS = ["https://console.example"]
     allowed = api_client.options(
-        f"{PETITGOMBO}/staff",
+        f"{GOMBOS}/staff",
         HTTP_ORIGIN="https://console.example",
         HTTP_ACCESS_CONTROL_REQUEST_METHOD="GET",
         HTTP_ACCESS_CONTROL_REQUEST_HEADERS="authorization",
     )
     denied = api_client.options(
-        f"{PETITGOMBO}/staff",
+        f"{GOMBOS}/staff",
         HTTP_ORIGIN="https://attacker.example",
         HTTP_ACCESS_CONTROL_REQUEST_METHOD="GET",
     )

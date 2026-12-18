@@ -42,7 +42,7 @@ def staff_login(api_client, key, password, username=None):
         "password": password,
         "device_id": key.device_id,
         "nonce": nonce,
-        "signature": key.sign(f"petitgombo-auth:{key.device_id}:{nonce}"),
+        "signature": key.sign(f"gombos-auth:{key.device_id}:{nonce}"),
     }
     return api_client.post("/api/v1/staff/auth/login", body, format="json")
 
@@ -231,7 +231,7 @@ def test_jobber_token_gets_403_on_all_staff_endpoints(api_client, enrolled, pend
     body = {
         "device_id": enrolled.device_id,
         "nonce": nonce,
-        "signature": enrolled.sign(f"petitgombo-auth:{enrolled.device_id}:{nonce}"),
+        "signature": enrolled.sign(f"gombos-auth:{enrolled.device_id}:{nonce}"),
     }
     bearer = f"Bearer {api_client.post('/api/v1/auth/token', body, format='json').json()['access']}"
     base = f"{QUEUE}/{pending_request.id}"

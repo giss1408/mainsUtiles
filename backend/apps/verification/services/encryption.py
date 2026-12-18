@@ -38,5 +38,5 @@ def normalise_number(value: str) -> str:
 
 def keyed_hash(value: str) -> str:
     """A stable fingerprint of a number, useless without the key. Used to find duplicates."""
-    key = hashlib.sha256(b"petitgombo-keyed-hash:" + settings.FIELD_ENCRYPTION_KEY.encode()).digest()
+    key = hashlib.sha256(b"gombos-keyed-hash:" + settings.FIELD_ENCRYPTION_KEY.encode()).digest()
     return hmac.new(key, normalise_number(value).encode(), hashlib.sha256).hexdigest()

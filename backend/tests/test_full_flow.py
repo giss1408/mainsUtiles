@@ -28,7 +28,7 @@ def test_apply_approve_send_confirm_sign_in(api_client, payload, device_key, sta
         {
             "device_id": device_key.device_id,
             "nonce": nonce,
-            "signature": device_key.sign(f"petitgombo-auth:{device_key.device_id}:{nonce}"),
+            "signature": device_key.sign(f"gombos-auth:{device_key.device_id}:{nonce}"),
         },
         format="json",
     ).json()

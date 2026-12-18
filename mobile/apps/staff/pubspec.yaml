@@ -1,5 +1,5 @@
 name: staff
-description: petitGombo Staff - enrolment queue for the operations team. Distributed privately.
+description: Gombos Staff - enrolment queue for the operations team. Distributed privately.
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -12,8 +12,8 @@ dependencies:
   flutter_riverpod: ^2.5.1
   dio: ^5.5.0
   url_launcher: ^6.3.0
-  petitgombo_core:
-    path: ../../packages/petitgombo_core
+  gombos_core:
+    path: ../../packages/gombos_core
 
 dev_dependencies:
   flutter_test:

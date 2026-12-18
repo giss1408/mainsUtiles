@@ -30,8 +30,8 @@ def prod_settings(monkeypatch):
         monkeypatch,
         DEBUG="0",
         SECRET_KEY="a-long-random-production-secret-key-for-tests",
-        ALLOWED_HOSTS="petitgombo.example",
-        CSRF_TRUSTED_ORIGINS="https://petitgombo.example",
+        ALLOWED_HOSTS="gombos.example",
+        CSRF_TRUSTED_ORIGINS="https://gombos.example",
         FIELD_ENCRYPTION_KEY=PROD_FIELD_KEY,
     )
 
@@ -42,8 +42,8 @@ def test_production_flags_are_on_when_debug_is_false(prod_settings):
     assert prod_settings.SESSION_COOKIE_SECURE and prod_settings.CSRF_COOKIE_SECURE
     assert prod_settings.SECURE_HSTS_SECONDS == 31536000
     assert prod_settings.SECURE_PROXY_SSL_HEADER == ("HTTP_X_FORWARDED_PROTO", "https")
-    assert prod_settings.CSRF_TRUSTED_ORIGINS == ["https://petitgombo.example"]
-    assert prod_settings.ALLOWED_HOSTS == ["petitgombo.example"]
+    assert prod_settings.CSRF_TRUSTED_ORIGINS == ["https://gombos.example"]
+    assert prod_settings.ALLOWED_HOSTS == ["gombos.example"]
 
 
 def test_healthz_is_not_redirected_to_https(prod_settings):

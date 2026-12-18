@@ -190,7 +190,7 @@ confirmed records is also a database constraint.
 
 - New dependencies in the householder app: `camera` (in-app capture) and `geolocator` (position).
   Android permissions: camera, fine location. No gallery access is requested.
-- The verification screens live in `petitgombo_core` under `src/verification/`, with their own API
+- The verification screens live in `gombos_core` under `src/verification/`, with their own API
   class, controller and copy class, following the enrolment code. Only the householder app shows
   them; the jobber app is unchanged.
 - The signed-in home screen of the householder app shows the checklist "Vérification de votre

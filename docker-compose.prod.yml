@@ -1,11 +1,11 @@
 # Production stack. Start with:
 #   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
 # See docs/deployment.md.
-name: petitgombo-prod
+name: gombos-prod
 
 x-backend: &backend
   build: ./backend
-  image: petitgombo-backend
+  image: gombos-backend
   restart: unless-stopped
   environment: &backend-env
     DEBUG: "0"
@@ -16,7 +16,7 @@ x-backend: &backend
     TRUST_PROXY_HEADERS: "1"
     FIELD_ENCRYPTION_KEY: ${FIELD_ENCRYPTION_KEY:?set FIELD_ENCRYPTION_KEY in .env.prod}
     VERIFICATION_STORAGE_DIR: /data/verification
-    DATABASE_URL: postgres://petitgombo:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.prod}@db:5432/petitgombo
+    DATABASE_URL: postgres://gombos:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.prod}@db:5432/gombos
     REDIS_URL: redis://redis:6379/0
     OFFICIAL_WHATSAPP_NUMBER: ${OFFICIAL_WHATSAPP_NUMBER:-}
     ALLOWED_PHONE_REGIONS: ${ALLOWED_PHONE_REGIONS:-CI}
@@ -59,14 +59,14 @@ services:
     image: postgis/postgis:16-3.4
     restart: unless-stopped
     environment:
-      POSTGRES_DB: petitgombo
-      POSTGRES_USER: petitgombo
+      POSTGRES_DB: gombos
+      POSTGRES_USER: gombos
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
       # Over TCP: during first start PostgreSQL briefly runs on its socket only, before it is ready.
-      test: ["CMD-SHELL", "pg_isready -U petitgombo -h 127.0.0.1"]
+      test: ["CMD-SHELL", "pg_isready -U gombos -h 127.0.0.1"]
       interval: 5s
       timeout: 3s
       retries: 10

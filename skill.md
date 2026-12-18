@@ -1,18 +1,18 @@
 ---
-name: petitgombo
-description: Build and extend petitGombo, a safety-first mini-job marketplace for Côte d'Ivoire (Flutter apps, Django backend). Use for any work on this project - features, data model, payments, identity verification, safety flows, admin tools, tests, or reviews of whether a change weakens the safety model.
+name: gombos
+description: Build and extend Gombos, a safety-first mini-job marketplace for Côte d'Ivoire (Flutter apps, Django backend). Use for any work on this project - features, data model, payments, identity verification, safety flows, admin tools, tests, or reviews of whether a change weakens the safety model.
 ---
 
-# Skill: Build "petitGombo"
+# Skill: Build "Gombos"
 
-**Name:** "petitGombo". A "gombo" is West African slang for a side job that brings in extra money ("faire un petit gombo"), understood in Côte d'Ivoire, Cameroon, Burkina Faso and beyond. Android application ids: `com.regisse.petitgombo` (householders), `com.regisse.petitgombo.jobber`, `com.regisse.petitgombo.staff`. The brand speaks to 20 to 30 year olds: informal "tu", short sentences, energetic tone in the jobber app; the householder app keeps the same name with a more neutral "vous". Trademark, domain and store availability are unverified and listed as an open item.
-**Tagline:** *Ton petit gombo, près de chez toi.*
-**App names:** "petitGombo" (householders), "petitGombo Jobber" (mini-jobbers), "petitGombo Staff" (staff).
+**Name:** "Gombos". A "gombo" is West African slang for a side job that brings in extra money ("faire un gombo"), understood in Côte d'Ivoire, Cameroon, Burkina Faso and beyond. Android application ids: `com.regisse.gombos` (householders), `com.regisse.gombos.jobber`, `com.regisse.gombos.staff`. The brand speaks to 20 to 30 year olds: informal "tu", short sentences, energetic tone in the jobber app; the householder app keeps the same name with a more neutral "vous". Trademark, domain and store availability are unverified and listed as an open item.
+**Tagline:** *Ton gombo, près de chez toi.*
+**App names:** "Gombos" (householders), "Gombos Jobber" (mini-jobbers), "Gombos Staff" (staff).
 **Logo concept:** two hands forming a home outline with a checkmark; warm orange accent, deep green, white background; must stay readable at app-icon size.
 
 ## 1. Purpose
 
-petitGombo connects householders in Côte d'Ivoire with nearby young adults (18+) looking for mini-jobs: elderly accompaniment, house cleaning, cooking. The goal is income opportunities for youth **without exposing either side to physical harm**.
+Gombos connects householders in Côte d'Ivoire with nearby young adults (18+) looking for mini-jobs: elderly accompaniment, house cleaning, cooking. The goal is income opportunities for youth **without exposing either side to physical harm**.
 
 Two harms drive every design decision:
 

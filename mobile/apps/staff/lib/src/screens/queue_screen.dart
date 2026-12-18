@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:petitgombo_core/petitgombo_core.dart';
+import 'package:gombos_core/gombos_core.dart';
 
 import '../staff_api.dart';
 import '../staff_controller.dart';

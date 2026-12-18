@@ -2,15 +2,15 @@ from django.urls import include, path
 
 urlpatterns = [
     path(
-        "admin/petitgombo/",
+        "admin/gombos/",
         include("apps.accounts.api.platform_urls"),
     ),
     path(
-        "admin/petitgombo/",
+        "admin/gombos/",
         include("apps.verification.api.platform_urls"),
     ),
     path(
-        "admin/petitgombo/",
+        "admin/gombos/",
         include("apps.listings.api.platform_urls"),
     ),
     path("", include("apps.accounts.api.urls")),

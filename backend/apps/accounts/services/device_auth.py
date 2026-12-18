@@ -38,7 +38,7 @@ def _challenge_key(device_id) -> str:
 
 
 def signed_message(device_id, nonce: str) -> bytes:
-    return f"petitgombo-auth:{device_id}:{nonce}".encode()
+    return f"gombos-auth:{device_id}:{nonce}".encode()
 
 
 def create_challenge(device_id: UUID) -> str:

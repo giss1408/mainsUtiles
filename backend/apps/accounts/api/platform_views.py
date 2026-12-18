@@ -1,4 +1,4 @@
-"""Platform-authenticated API for the petitGombo browser back office."""
+"""Platform-authenticated API for the Gombos browser back office."""
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group

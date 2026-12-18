@@ -184,7 +184,7 @@ Web console:
 
 ## Apps
 
-Shared code in `petitgombo_core/src/offers/`, following the verification code (API class,
+Shared code in `gombos_core/src/offers/`, following the verification code (API class,
 controller, copy class, screens).
 
 Householder app:

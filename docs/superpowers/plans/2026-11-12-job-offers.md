@@ -4,7 +4,7 @@
 
 **Goal:** A verified householder creates a job offer in the app; after screening and, when needed, staff moderation, it is published and jobbers see it with commune and quartier only.
 
-**Architecture:** A new Django app `apps/listings` with staff-editable catalogue models (`OfferCategory`, `ModerationTerm`), an `Offer` model, and rules in services (`screening`, `offers`, `moderation`). Two API surfaces (householder: own offers; jobber: published offers) and console pages in the Django admin. Flutter code lives in `petitgombo_core/src/offers/`; the householder app shows "Mes offres" once verified, the jobber app shows "Offres".
+**Architecture:** A new Django app `apps/listings` with staff-editable catalogue models (`OfferCategory`, `ModerationTerm`), an `Offer` model, and rules in services (`screening`, `offers`, `moderation`). Two API surfaces (householder: own offers; jobber: published offers) and console pages in the Django admin. Flutter code lives in `gombos_core/src/offers/`; the householder app shows "Mes offres" once verified, the jobber app shows "Offres".
 
 **Tech Stack:** Django 5.2, DRF, Celery beat, pytest; Flutter 3.24.2, Riverpod, Dio.
 
@@ -48,7 +48,7 @@ backend/apps/listings/
   templates/admin/listings/offer_review.html
 backend/tests/test_listings_models.py  test_offer_screening.py  test_offer_service.py
               test_my_offers_api.py  test_offers_api.py  test_offer_moderation.py
-mobile/packages/petitgombo_core/lib/src/offers/
+mobile/packages/gombos_core/lib/src/offers/
   offer_models.dart  offers_api.dart  offer_format.dart  offer_copy.dart
   my_offers_controller.dart  offers_controller.dart
   screens/my_offers_screen.dart  offer_form_flow.dart  my_offer_detail_screen.dart
@@ -253,8 +253,8 @@ def test_householder_staff_and_anonymous_are_refused(...)              # 403, 40
 ### Task 7: Flutter core — models, API, formatting, controllers
 
 **Files:**
-- Create: `mobile/packages/petitgombo_core/lib/src/offers/offer_models.dart`, `offers_api.dart`, `offer_format.dart`, `offer_copy.dart`, `my_offers_controller.dart`, `offers_controller.dart`
-- Modify: `lib/petitgombo_core.dart`
+- Create: `mobile/packages/gombos_core/lib/src/offers/offer_models.dart`, `offers_api.dart`, `offer_format.dart`, `offer_copy.dart`, `my_offers_controller.dart`, `offers_controller.dart`
+- Modify: `lib/gombos_core.dart`
 - Test: `test/offers_api_test.dart`, `test/offer_format_test.dart`, `test/my_offers_controller_test.dart`, `test/offers_controller_test.dart`, `test/support/offer_fixtures.dart`
 
 **Interfaces:**
@@ -268,7 +268,7 @@ def test_householder_staff_and_anonymous_are_refused(...)              # 403, 40
 - Errors: server `message` when present; network → "Pas de connexion. Réessayez."; 401 → the session-expired text of `VerificationCopy`.
 
 - [ ] **Step 1: Write the failing tests** — API: request path, method, body and parsing for each call; `starts_at` sent as UTC ISO; `offers` passes `commune` and `page`; 409 `too_many_offers` becomes `ApiError` with its message. Format: the four functions, including `formatXof(100000)` → `100 000 FCFA`, a Sunday in January, and a start at 06:00. Controllers: load, save then publish, publish answering `invalid_state` then a list containing the offer returns it (Review Focus 5), withdraw, delete removes it, copy, network failure keeps data and sets the message; jobber list load, filter by commune resets the list, `loadMore` appends, failure keeps the list.
-- [ ] **Step 2: Run** `flutter test` in `petitgombo_core` — expected FAIL.
+- [ ] **Step 2: Run** `flutter test` in `gombos_core` — expected FAIL.
 - [ ] **Step 3: Implement.**
 - [ ] **Step 4: Run** `flutter test && flutter analyze` — expected all pass, no issues.
 - [ ] **Step 5: Commit** — `feat(mobile): offers API, formatting and controllers`.
@@ -278,8 +278,8 @@ def test_householder_staff_and_anonymous_are_refused(...)              # 403, 40
 ### Task 8: Householder screens
 
 **Files:**
-- Create: `mobile/packages/petitgombo_core/lib/src/offers/screens/my_offers_screen.dart`, `offer_form_flow.dart`, `my_offer_detail_screen.dart`
-- Modify: `lib/src/app/petitgombo_app.dart`, `lib/src/verification/screens/checklist_screen.dart` (accept an optional `onBack`), `lib/petitgombo_core.dart`
+- Create: `mobile/packages/gombos_core/lib/src/offers/screens/my_offers_screen.dart`, `offer_form_flow.dart`, `my_offer_detail_screen.dart`
+- Modify: `lib/src/app/gombos_app.dart`, `lib/src/verification/screens/checklist_screen.dart` (accept an optional `onBack`), `lib/gombos_core.dart`
 - Test: `test/my_offers_screens_test.dart`, `test/app_test.dart`, `mobile/apps/householder/test/app_test.dart`
 
 **Interfaces:**
@@ -299,7 +299,7 @@ def test_householder_staff_and_anonymous_are_refused(...)              # 403, 40
 - [ ] **Step 1: Write the failing tests** — `my offers shows the empty state and Créer une offre`, `each status shows its French label`, `the whole creation flow sends the right draft then publishes` (assert the POST body and the `/send` call; first offer → "Offre envoyée. Nous la vérifions sous 24 h."), `a clean second offer shows Offre publiée.`, `Continuer stays disabled until a duty is ticked`, `a time outside the hours shows the message and blocks Continuer`, `pay outside the limits shows the message`, `back returns to the previous step and keeps the answers`, `a refused offer shows the reason and Créer une offre semblable`, `Retirer l'offre asks for confirmation then withdraws`, `Supprimer removes a draft`, `too many offers shows the server message on the summary`, `a verified householder lands on Mes offres and can open the checklist` (app test), `small phone with large text does not overflow` (list, each form step, detail).
 - [ ] **Step 2: Run** — expected FAIL.
 - [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** `flutter test && flutter analyze` in `petitgombo_core` and `householder` — expected all pass.
+- [ ] **Step 4: Run** `flutter test && flutter analyze` in `gombos_core` and `householder` — expected all pass.
 - [ ] **Step 5: Commit** — `feat(mobile): householder offer creation and my offers`.
 
 ---
@@ -307,8 +307,8 @@ def test_householder_staff_and_anonymous_are_refused(...)              # 403, 40
 ### Task 9: Jobber screens
 
 **Files:**
-- Create: `mobile/packages/petitgombo_core/lib/src/offers/screens/offers_screen.dart`, `offer_detail_screen.dart`
-- Modify: `lib/src/app/petitgombo_app.dart` (signed-in jobber → `OffersScreen`), `lib/petitgombo_core.dart`; delete `lib/src/home/home_placeholder_screen.dart` and its export if nothing uses it any more
+- Create: `mobile/packages/gombos_core/lib/src/offers/screens/offers_screen.dart`, `offer_detail_screen.dart`
+- Modify: `lib/src/app/gombos_app.dart` (signed-in jobber → `OffersScreen`), `lib/gombos_core.dart`; delete `lib/src/home/home_placeholder_screen.dart` and its export if nothing uses it any more
 - Test: `test/offers_screens_test.dart`, `test/app_test.dart`, `mobile/apps/jobber/test/app_test.dart`
 
 **Interfaces:**
@@ -319,7 +319,7 @@ def test_householder_staff_and_anonymous_are_refused(...)              # 403, 40
 - [ ] **Step 1: Write the failing tests** — `offers list shows category, when, pay and place`, `empty state`, `choosing a commune reloads with the filter and shows the commune empty state`, `Voir plus loads the next page`, `a failed load shows Réessayer and recovers`, `detail shows duties, place and the address notice, and no way to apply` (no `Postuler`, no phone number), `a signed-in jobber lands on Offres` (app test), `small phone with large text does not overflow` (list and detail).
 - [ ] **Step 2: Run** — expected FAIL.
 - [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** `flutter test && flutter analyze` in `petitgombo_core`, `jobber`, `householder`, `staff`; `flutter build apk --debug` in `householder` and `jobber` — expected all pass.
+- [ ] **Step 4: Run** `flutter test && flutter analyze` in `gombos_core`, `jobber`, `householder`, `staff`; `flutter build apk --debug` in `householder` and `jobber` — expected all pass.
 - [ ] **Step 5: Commit** — `feat(mobile): jobber offers list and detail`.
 
 ---

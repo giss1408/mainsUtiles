@@ -3,8 +3,8 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:petitgombo/main.dart';
-import 'package:petitgombo_core/petitgombo_core.dart';
+import 'package:gombos/main.dart';
+import 'package:gombos_core/gombos_core.dart';
 
 /// Answers every request with the same JSON body.
 class _FixedAdapter implements HttpClientAdapter {

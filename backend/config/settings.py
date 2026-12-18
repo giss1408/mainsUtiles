@@ -1,4 +1,4 @@
-"""petitGombo settings. Every value comes from the environment with a development default."""
+"""Gombos settings. Every value comes from the environment with a development default."""
 
 from pathlib import Path
 
@@ -24,7 +24,7 @@ SSO_ENABLED = env.bool("SSO_ENABLED", default=False)
 SSO_ISSUER = env.str("SSO_ISSUER", default="")
 SSO_JWKS_URL = env.str("SSO_JWKS_URL", default="")
 SSO_AUTH_URL = env.str("SSO_AUTH_URL", default="")
-SSO_AUDIENCE = env.str("SSO_AUDIENCE", default="petitgombo")
+SSO_AUDIENCE = env.str("SSO_AUDIENCE", default="gombos")
 SSO_SERVICE_KEY = env.str("SSO_SERVICE_KEY", default="")
 CONSOLE_CORS_ORIGINS = env.list("CONSOLE_CORS_ORIGINS", default=[])
 if SSO_ENABLED and not all((SSO_ISSUER, SSO_JWKS_URL, SSO_AUTH_URL, SSO_SERVICE_KEY)):
@@ -106,7 +106,7 @@ TEMPLATES = [
 DATABASES = {
     "default": env.db_url(
         "DATABASE_URL",
-        default="postgres://petitgombo:petitgombo@localhost:5432/petitgombo",
+        default="postgres://gombos:gombos@localhost:5432/gombos",
         engine="django.db.backends.postgresql",
     ),
 }
@@ -174,7 +174,7 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
 }
 SPECTACULAR_SETTINGS = {
-    "TITLE": "petitGombo API",
+    "TITLE": "Gombos API",
     "VERSION": "1",
     "SERVE_INCLUDE_SCHEMA": False,
     "SERVE_PERMISSIONS": ["rest_framework.permissions.AllowAny"],

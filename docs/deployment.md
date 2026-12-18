@@ -1,6 +1,6 @@
 # Deployment
 
-How to run petitGombo in production on one server with Docker. The mobile apps are built and
+How to run Gombos in production on one server with Docker. The mobile apps are built and
 distributed separately; this covers the backend (API, staff web console, background tasks).
 
 ## What runs
@@ -34,7 +34,7 @@ Two volumes hold data that cannot be rebuilt: `pgdata` (the database) and `verif
 1. Copy the repository to the server:
 
    ```bash
-   git clone <repository-url> petitgombo && cd petitgombo
+   git clone <repository-url> gombos && cd gombos
    ```
 
 2. Create the settings file. It is git-ignored and must never be committed:
@@ -48,7 +48,7 @@ Two volumes hold data that cannot be rebuilt: `pgdata` (the database) and `verif
 
    | Variable | Value |
    |----------|-------|
-   | `SITE_DOMAIN` | The public host name, for example `api.petitgombo.ci` |
+   | `SITE_DOMAIN` | The public host name, for example `api.gombos.ci` |
    | `SECRET_KEY` | Output of `openssl rand -hex 48`. The backend refuses to start without it |
    | `POSTGRES_PASSWORD` | Output of `openssl rand -hex 24` |
    | `FIELD_ENCRYPTION_KEY` | Output of `python3 -c "import base64, os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())"`. Protects identity photos and sensitive fields. The backend refuses to start without it |
@@ -103,15 +103,15 @@ with `regisse-kit` from the sibling `regisse-platform/kit` checkout and connects
 infrastructure; the standalone `docker-compose.prod.yml` remains unchanged.
 
 1. Deploy `regisse-platform/infra` and provision a dedicated database, Redis user, and Caddy route
-   for `petitgombo`, with the upstream `petitgombo-web:8000`, PostGIS enabled, and an IP allowlist
+   for `gombos`, with the upstream `gombos-web:8000`, PostGIS enabled, and an IP allowlist
    for the Django `/admin/` route (or keep that route private). Add the product service key to
-   central auth with `infra/scripts/add-service-key.sh petitgombo`.
+   central auth with `infra/scripts/add-service-key.sh gombos`.
 2. Copy `.env.platform.example` to `.env.platform`, set mode `600`, and fill in the shared
    `DATABASE_URL` and `REDIS_URL` generated for the product, `SECRET_KEY`, `FIELD_ENCRYPTION_KEY`,
    public host, and console origin. Preserve `FIELD_ENCRYPTION_KEY` and keep an off-server backup.
    Keep `TRUST_PROXY_HEADERS=1`; the shared Caddy proxy supplies the client IP.
    Set `SSO_ISSUER` to the exact central-auth issuer and `SSO_AUTH_URL`/`SSO_JWKS_URL` to that auth
-   service. Set `SSO_SERVICE_KEY` to the same value as `AUTH_SERVICE_KEYS_JSON.petitgombo` on auth.
+   service. Set `SSO_SERVICE_KEY` to the same value as `AUTH_SERVICE_KEYS_JSON.gombos` on auth.
    `CONSOLE_CORS_ORIGINS` must contain the console's exact HTTPS origin, without a trailing slash.
 3. Build and start from the `mainsUtiles` repository root. The sibling platform checkout is required
    by the Docker build context:
@@ -122,12 +122,12 @@ infrastructure; the standalone `docker-compose.prod.yml` remains unchanged.
 
    The web container runs migrations on startup. The worker and scheduler use the same platform
    image. The API is exposed only through the shared Caddy route; do not publish port 8000.
-4. Set `VITE_PETITGOMBO_API_BASE` on the console to the public API origin. Add that same origin to
+4. Set `VITE_GOMBOS_API_BASE` on the console to the public API origin. Add that same origin to
    the console Content-Security-Policy `connect-src` and `img-src` directives, and ensure the
    console's exact origin is configured in `CONSOLE_CORS_ORIGINS`.
 
 SSO remains fail-closed when disabled or misconfigured. Browser users must be created centrally as
-`petitgombo` / `platform_admin` with TOTP enabled; local mobile staff accounts and device approvals
+`gombos` / `platform_admin` with TOTP enabled; local mobile staff accounts and device approvals
 remain separate. Do not copy the shared service key into the browser.
 
 ## Updating
@@ -149,7 +149,7 @@ Backup, to a compressed file on the server:
 
 ```bash
 docker compose -f docker-compose.prod.yml --env-file .env.prod exec -T db \
-  pg_dump -U petitgombo -Fc petitgombo > backup-$(date +%Y%m%d-%H%M).dump
+  pg_dump -U gombos -Fc gombos > backup-$(date +%Y%m%d-%H%M).dump
 ```
 
 Restore. This replaces the current data with the content of the file; stop the services that write
@@ -158,7 +158,7 @@ to the database first:
 ```bash
 docker compose -f docker-compose.prod.yml --env-file .env.prod stop web worker beat
 docker compose -f docker-compose.prod.yml --env-file .env.prod exec -T db \
-  pg_restore -U petitgombo -d petitgombo --clean --if-exists < backup-YYYYMMDD-HHMM.dump
+  pg_restore -U gombos -d gombos --clean --if-exists < backup-YYYYMMDD-HHMM.dump
 docker compose -f docker-compose.prod.yml --env-file .env.prod start web worker beat
 ```
 
@@ -170,14 +170,14 @@ The database backup does not contain the identity photos. They are files in the 
 volume. Back it up at the same time:
 
 ```bash
-docker run --rm -v petitgombo-prod_verification_data:/data:ro -v "$PWD":/backup alpine \
+docker run --rm -v gombos-prod_verification_data:/data:ro -v "$PWD":/backup alpine \
   tar czf /backup/verification-$(date +%Y%m%d-%H%M).tar.gz -C /data .
 ```
 
 Restore into an empty volume, with `web` stopped:
 
 ```bash
-docker run --rm -v petitgombo-prod_verification_data:/data -v "$PWD":/backup alpine \
+docker run --rm -v gombos-prod_verification_data:/data -v "$PWD":/backup alpine \
   tar xzf /backup/verification-YYYYMMDD-HHMM.tar.gz -C /data
 ```
 

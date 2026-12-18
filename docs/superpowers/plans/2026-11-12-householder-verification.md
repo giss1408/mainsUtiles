@@ -4,7 +4,7 @@
 
 **Goal:** A householder submits identity, proof of address and home location from the app; staff confirm them in the web console; the account computes as tier H1.
 
-**Architecture:** A new Django app `apps/verification` holds encrypted photos and records, with rules in services (`encryption`, `submissions`, `review`, `tiers`), a householder-only API, and review pages in the Django admin. The Flutter screens live in `petitgombo_core/src/verification/`; camera and GPS sit behind two small interfaces implemented in the householder app.
+**Architecture:** A new Django app `apps/verification` holds encrypted photos and records, with rules in services (`encryption`, `submissions`, `review`, `tiers`), a householder-only API, and review pages in the Django admin. The Flutter screens live in `gombos_core/src/verification/`; camera and GPS sit behind two small interfaces implemented in the householder app.
 
 **Tech Stack:** Django 5.2, DRF, `cryptography` (Fernet, HMAC), Celery beat, pytest; Flutter 3.24.2, Riverpod, Dio, `camera`, `geolocator`, `image`.
 
@@ -47,7 +47,7 @@ backend/apps/verification/
 backend/apps/providers/base.py  mocks.py  staff_review.py      (identity interface)
 backend/tests/test_encryption.py  test_verification_models.py  test_verification_submissions.py
               test_verification_api.py  test_verification_review.py  test_verification_console.py
-mobile/packages/petitgombo_core/lib/src/verification/
+mobile/packages/gombos_core/lib/src/verification/
   verification_api.dart  verification_models.dart  verification_controller.dart
   verification_copy.dart  capture.dart  (interfaces PhotoCapture, PositionReader)
   screens/checklist_screen.dart  identity_flow.dart  address_flow.dart  home_location_screen.dart
@@ -284,8 +284,8 @@ def test_open_for_review_moves_submitted_to_in_review_once(...)
 ### Task 7: Flutter core — verification API, models, controller
 
 **Files:**
-- Create: `mobile/packages/petitgombo_core/lib/src/verification/verification_models.dart`, `verification_api.dart`, `verification_controller.dart`, `capture.dart`
-- Modify: `lib/src/auth/session.dart`, `lib/src/app/providers.dart`, `lib/petitgombo_core.dart`
+- Create: `mobile/packages/gombos_core/lib/src/verification/verification_models.dart`, `verification_api.dart`, `verification_controller.dart`, `capture.dart`
+- Modify: `lib/src/auth/session.dart`, `lib/src/app/providers.dart`, `lib/gombos_core.dart`
 - Test: `test/verification_api_test.dart`, `test/verification_controller_test.dart`, `test/session_test.dart`
 
 **Interfaces:**
@@ -325,7 +325,7 @@ test('an expired access token is refreshed once and the call retried', ...);
 test('authorized refreshes on 401 and retries once', ...);
 test('authorized rethrows when the refresh is refused', ...);
 ```
-- [ ] **Step 2: Run** `flutter test` in `mobile/packages/petitgombo_core` — expected FAIL.
+- [ ] **Step 2: Run** `flutter test` in `mobile/packages/gombos_core` — expected FAIL.
 - [ ] **Step 3: Implement.**
 - [ ] **Step 4: Run** `flutter test && flutter analyze` — expected all pass, no issues.
 - [ ] **Step 5: Commit** — `feat(mobile): verification API and controller`.
@@ -335,9 +335,9 @@ test('authorized rethrows when the refresh is refused', ...);
 ### Task 8: Flutter screens and householder app wiring
 
 **Files:**
-- Create: `mobile/packages/petitgombo_core/lib/src/verification/verification_copy.dart`, `screens/checklist_screen.dart`, `screens/identity_flow.dart`, `screens/address_flow.dart`, `screens/home_location_screen.dart`; `mobile/apps/householder/lib/device_capture.dart`
-- Modify: `mobile/packages/petitgombo_core/lib/src/app/petitgombo_app.dart` (signed-in householder → `ChecklistScreen`; jobber unchanged), `lib/petitgombo_core.dart`, `mobile/apps/householder/lib/main.dart`, `mobile/apps/householder/pubspec.yaml` (`camera`, `geolocator`, `image`), `mobile/apps/householder/android/app/src/main/AndroidManifest.xml` (`CAMERA`, `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`), `android/app/build.gradle` (`minSdk` 21 if the default is lower)
-- Test: `mobile/packages/petitgombo_core/test/verification_screens_test.dart`, `mobile/apps/householder/test/app_test.dart`
+- Create: `mobile/packages/gombos_core/lib/src/verification/verification_copy.dart`, `screens/checklist_screen.dart`, `screens/identity_flow.dart`, `screens/address_flow.dart`, `screens/home_location_screen.dart`; `mobile/apps/householder/lib/device_capture.dart`
+- Modify: `mobile/packages/gombos_core/lib/src/app/gombos_app.dart` (signed-in householder → `ChecklistScreen`; jobber unchanged), `lib/gombos_core.dart`, `mobile/apps/householder/lib/main.dart`, `mobile/apps/householder/pubspec.yaml` (`camera`, `geolocator`, `image`), `mobile/apps/householder/android/app/src/main/AndroidManifest.xml` (`CAMERA`, `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`), `android/app/build.gradle` (`minSdk` 21 if the default is lower)
+- Test: `mobile/packages/gombos_core/test/verification_screens_test.dart`, `mobile/apps/householder/test/app_test.dart`
 
 **Interfaces:**
 - Consumes: Task 7.
@@ -375,7 +375,7 @@ testWidgets('a signed-in householder lands on the verification checklist', ...);
 Also assert in `mobile/apps/jobber/test/app_test.dart` that nothing changed (existing test still passes).
 - [ ] **Step 2: Run** `flutter test` — expected FAIL.
 - [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** `flutter test && flutter analyze` in `petitgombo_core`, `householder`, `jobber`, `staff`; `flutter build apk --debug` in `householder` — expected all pass.
+- [ ] **Step 4: Run** `flutter test && flutter analyze` in `gombos_core`, `householder`, `jobber`, `staff`; `flutter build apk --debug` in `householder` — expected all pass.
 - [ ] **Step 5: Commit** — `feat(mobile): householder verification screens with in-app camera and home position`.
 
 ---

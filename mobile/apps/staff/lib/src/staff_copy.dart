@@ -1,8 +1,8 @@
-import 'package:petitgombo_core/petitgombo_core.dart';
+import 'package:gombos_core/gombos_core.dart';
 
 /// Every sentence the staff app shows. French only.
 abstract final class StaffCopy {
-  static const appName = 'petitGombo Staff';
+  static const appName = 'Gombos Staff';
 
   static const loginTitle = 'Connexion';
   static const username = 'Identifiant';
