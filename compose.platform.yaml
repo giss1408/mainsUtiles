@@ -7,7 +7,7 @@ x-backend: &backend
     context: ./backend
     dockerfile: Dockerfile.platform
     additional_contexts:
-      kit: ../regisse-platform/kit
+      kit: ../platform/kit
   image: ${GOMBOS_IMAGE:-gombos-backend:local}
   env_file: .env.platform
   restart: unless-stopped
@@ -24,7 +24,7 @@ services:
     <<: *backend
     container_name: gombos-web
     environment:
-      RUN_MIGRATIONS: "1"
+      RUN_MIGRATIONS: "${RUN_MIGRATIONS:-1}"   # deploy.sh passes 0 for a rollback (an older image cannot migrate a newer database)
     command: ["gunicorn", "config.wsgi", "--bind", "0.0.0.0:8000", "--workers", "3"]
     volumes: [verification_data:/data/verification]
     mem_limit: 512m

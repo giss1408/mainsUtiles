@@ -32,6 +32,39 @@ jobs:
       - run: docker build -t gombos-backend backend
       - run: docker compose -f docker-compose.prod.yml --env-file .env.prod.example config --quiet
 
+  # On main only, after the tests: the image that platform/infra/scripts/deploy.sh pulls (ghcr.io/<owner>/gombos-backend:<commit>).
+  # Dockerfile.platform = the backend plus the shared kit (central sign-in).
+  images:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [backend]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/giss1408/gombos-backend:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: gombos
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/regisse-platform
+          path: platform
+          token: ${{ secrets.PLATFORM_READ_TOKEN || github.token }}
+      - name: Build
+        run: |
+          docker build -t "$IMAGE" -f gombos/backend/Dockerfile.platform --build-context kit=platform/kit \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" gombos/backend
+      - name: No settings file or key inside
+        run: platform/infra/scripts/check-image.sh "$IMAGE"
+      - name: Publish
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE"
+
   mobile:
     runs-on: ubuntu-latest
     steps:
