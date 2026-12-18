@@ -9,10 +9,13 @@ def healthz(request):
 
 
 def readyz(request):
-    """Readiness for monitoring: 503 when the database does not answer. Names the dependency, never the error."""
+    """Readiness for monitoring: 503 when the database does not answer.
+
+    Names the dependency, never the error.
+    """
     try:
         with connection.cursor() as cursor:
             cursor.execute("SELECT 1")
-    except Exception:  # noqa: BLE001: any failure means "not ready"
+    except Exception:  # noqa: BLE001  (any failure means "not ready")
         return JsonResponse({"status": "degraded", "checks": {"db": "down"}}, status=503)
     return JsonResponse({"status": "ok", "checks": {"db": "ok"}})
